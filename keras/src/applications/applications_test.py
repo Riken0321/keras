@@ -269,3 +269,11 @@ class ApplicationsTest(testing.TestCase):
         )
         last_layer_act = model.layers[-1].activation.__name__
         self.assertEqual(last_layer_act, "softmax")
+
+    @parameterized.named_parameters(
+        ("small", mobilenet_v3.MobileNetV3Small),
+        ("large", mobilenet_v3.MobileNetV3Large),
+    )
+    def test_mobilenet_v3_negative_dropout_rate(self, app):
+        with self.assertRaisesRegex(ValueError, "`rate`"):
+            app(weights=None, classes=2, dropout_rate=-0.1)
